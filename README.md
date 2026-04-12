@@ -1,118 +1,177 @@
 # Context Optimizer Skill
 
-**Goal**: More useful session time. Zero wasted tokens. Full model capability. No compromises.
+# Ghost
+
+> Run lean. Stay sharp. Go longer.
+
+Ghost is a context optimization skill for Claude that eliminates token waste without touching model capability. Sessions last longer. Outputs stay sharp. Nothing is compromised.
+
+Two versions. One repo.
+
+---
+
+## Versions
+
+| Version | For | How it works |
+|---|---|---|
+| `Ghost.md` | Claude.ai (browser/app) | Upload via `+` → Skills. Runs silently in every chat. |
+| `context-optimizer-skill/SKILL.md` | Claude Code (terminal) | Drop in `.claude/skills/`. Uses file-based memory system. |
 
 ---
 
 ## The Problem
 
-Claude sessions hit limits fast not because the model is weak —
-but because context fills up with garbage:
-- Full conversation history replaying every turn
-- Large file reads sitting idle after use
+Claude sessions die fast — not because the model is weak, but because context fills up with garbage:
+
+- Full conversation history replaying every single turn
+- File reads sitting idle after they've been acted on
 - Repeated project context that should live in one file
-- Unrelated task residue bleeding into new tasks
-- Connectors and tools enabled all session when only one step needed them
+- One mega-session bleeding across 6 unrelated tasks
+- Connectors and tools enabled all session for a step that took 2 minutes
 
-The result: bloated context → slower reasoning → session limits hit in 30-60 min.
+Result: bloated context → slower reasoning → session limits in 30–60 minutes.
 
-## The Fix
-
-**Treat chat as a scratchpad. Use files as memory.**
-
-This skill enforces a 3-tier memory system + event-driven compression
-so Claude always has the right context — and only the right context.
+Ghost fixes all of it.
 
 ---
 
-## Install
+## Version 1 — Claude.ai (Ghost.md)
+
+**Install**: `+` → Skills → upload `Ghost.md`
+
+Ghost activates automatically in every Claude.ai conversation and:
+
+- **Scopes tasks** before acting — loads only what's needed, ignores everything else
+- **Compresses silently** when history grows — keeps decisions, drops noise
+- **Switches context cleanly** when you change topics — no cross-task residue
+- **Disciplines tool use** — no unnecessary web searches or raw output carryover
+- **Answers exactly** what's asked — no padding, no re-explaining
+
+### Commands
+
+| Command | What happens |
+|---|---|
+| `/scope` | Restate task in 3 bullets, identify exact info needed |
+| `/compress` | Summarize session — decisions, state, next step. Drop noise. |
+| `/snapshot` | Generate a copyable block to resume this session later |
+| `/resume` | Paste a prior snapshot — Ghost picks up exactly where you left off |
+| `/clear` | Acknowledge topic switch, drop prior task context |
+| `/audit` | Show what's in context, what can be dropped |
+
+### Session Snapshot
+
+The `/snapshot` command generates a resume block you can copy and paste into a new session:
+
+```
+GHOST SESSION SNAPSHOT
+─────────────────────
+Task: [current goal]
+Done: [completed items]
+Open: [unresolved items]
+Key decisions: [list]
+Next step: [exact action]
+─────────────────────
+```
+
+Paste it with `/resume` in any new chat. Zero context loss across sessions.
+
+---
+
+## Version 2 — Claude Code (context-optimizer-skill/)
+
+**Install**: Drop `context-optimizer-skill/SKILL.md` into `.claude/skills/` in your project.
+
+Copy the templates into your project:
 
 ```
 your-project/
-├── CLAUDE.md                          ← copy from templates/CLAUDE.md, fill it in
+├── CLAUDE.md                        ← permanent project memory
 ├── docs/
-│   ├── session-handoff.md             ← copy from templates/session-handoff.md
-│   ├── decision-log.md                ← copy from templates/decision-log.md
-│   └── context-map.md                 ← copy from templates/context-map.md
-└── .claude/
-    └── skills/
-        └── context-optimizer-skill/
-            ├── SKILL.md               ← the core skill (this activates it)
-            └── commands/
-                └── commands.md        ← slash command prompts
+│   ├── session-handoff.md           ← resume point between sessions
+│   ├── decision-log.md              ← architecture decisions, out of chat
+│   └── context-map.md               ← module map, navigate without reading files
 ```
 
-Drop `SKILL.md` in `.claude/skills/context-optimizer-skill/` and it auto-activates in Claude Code.
-Copy the templates into your project root/docs folder and fill them in once.
-
----
-
-## How It Works
-
-### Memory Tiers
+Ghost enforces a 3-tier memory system:
 
 ```
-CLAUDE.md          ← Permanent. Read every session. Never repeated in chat.
-session-handoff.md ← Current state. Resume point after /clear.
-decision-log.md    ← Architecture choices. Survives sessions.
-context-map.md     ← Module map. Navigate without reading files.
-────────────────────────────────────────────────────────────
-Live chat          ← Temporary scratchpad. Expendable.
+Tier 1 — CLAUDE.md          Permanent rules. Read once per session. Never repeated in chat.
+Tier 2 — docs/              Session state, decisions, module map. Survives /clear.
+Tier 3 — Live chat          Temporary scratchpad. Expendable.
 ```
 
 ### Session Flow
 
 ```
-START SESSION
-  → Read CLAUDE.md + session-handoff.md
-  → Scope task (3 bullets + exact files)
-  → Work on task (load only needed files)
-
-HIT MILESTONE
-  → /compress  (summarize + free context)
-  → Update handoff + decision-log
-
-SWITCH TASK
-  → /handoff   (write full state to files)
-  → /clear     (fresh context)
-  → /resume    (reload from files, not history)
+START    → Read CLAUDE.md + session-handoff.md → scope task
+WORK     → Touch only needed files
+DONE     → /compress → update handoff + decision-log
+SWITCH   → /handoff → /clear → /resume
 ```
 
 ### Commands
 
-| Command | When to use |
+| Command | Action |
 |---|---|
-| `/scope` | Before starting any task |
-| `/compress` | After a milestone or 3-5 debug turns |
-| `/handoff` | Before switching tasks or ending session |
-| `/resume` | At the start of a new session |
-| `/audit` | When context feels slow or cluttered |
-| `/init` | On a brand new project |
+| `/scope` | Restate task, list exact files, ignore everything else |
+| `/compress` | Summarize history → decisions + state + next step |
+| `/handoff` | Write full state to session-handoff.md |
+| `/resume` | Load CLAUDE.md + handoff, continue from next exact step |
+| `/audit` | Flag what can be cleared or moved to files |
+| `/init` | Generate all memory files for a new project |
+
+Full command prompts in `context-optimizer-skill/commands/commands.md`.
 
 ---
 
 ## What Changes
 
-| Before | After |
+| Before Ghost | After Ghost |
 |---|---|
-| Full project context in every prompt | Lives in CLAUDE.md, read once |
-| Big file reads sitting in context | Cleared after use, re-fetched on demand |
-| One mega-session for everything | Task-scoped sessions with clean handoffs |
-| Vague prompts → broad exploration | Scoped prompts → targeted file reads |
-| Context grows unbounded | Compressed at milestones, cleared on switch |
-| Connectors on all session | Enabled per-step, disabled immediately |
+| Session limits in 30–60 min | Sessions that actually last |
+| Full project context every prompt | Lives in CLAUDE.md / memory, referenced once |
+| File reads sitting in context | Cleared after use, re-fetched on demand |
+| One session for everything | Task-scoped, clean switches |
+| Vague prompts → broad exploration | Scoped prompts → targeted execution |
+| Cross-task context pollution | Clean slate on topic switch |
+
+---
+
+## Repo Structure
+
+```
+Ghost/
+├── Ghost.md                              ← Claude.ai skill (upload this)
+├── README.md
+├── LICENSE
+└── context-optimizer-skill/             ← Claude Code skill
+    ├── SKILL.md                          ← upload/drop this
+    ├── commands/
+    │   └── commands.md                   ← slash command prompts
+    └── templates/
+        ├── CLAUDE.md
+        ├── session-handoff.md
+        ├── decision-log.md
+        └── context-map.md
+```
 
 ---
 
 ## Important
 
-This skill reduces **wasted** tokens — not useful ones.
-It does not bypass Anthropic's service limits.
-What it does: make each session so focused that you fit far more actual work
-into the same token budget, with better outputs.
+Ghost reduces **wasted** tokens — not useful ones. It does not bypass Anthropic's service limits. What it does: make every token count, so the same budget goes dramatically further.
 
-A clean 20k context > a bloated 180k context. Every time.
+A clean 20k context beats a bloated 180k context. Every time.
 
+---
+
+## License
+
+MIT — free to use, modify, and build on.
+
+---
+
+*Built by [Nistal](https://github.com/NISTALTALSON) — because hitting session limits every 30 minutes gets old fast.*
 ---
 
 *context-optimizer-skill v1.0.0*

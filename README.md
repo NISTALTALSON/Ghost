@@ -6,7 +6,7 @@
 
 Ghost is a context optimization skill for Claude that eliminates token waste without touching model capability. Sessions last longer. Outputs stay sharp. Nothing is compromised.
 
-Two versions. One repo.
+Two versions. One repo
 
 ---
 
